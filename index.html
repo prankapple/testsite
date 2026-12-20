@@ -1,11 +1,20 @@
 
-<html><body style="font-family:Handfont,sans-serif">
-<style>@font-face{font-family:Handfont;src:url('handfont.ttf')}</style>
-<div id="c">Loading...</div><input id="i" placeholder="Message"><button onclick="go()">Send</button>
+<!doctype html>
+<html>
+<head>
+<style>
+@font-face{font-family:Handfont;src:url('handfont.ttf')}
+body{font-family:Handfont,sans-serif}
+</style>
+</head>
+<body>
+<pre id="out">Loading model...</pre>
 <script type="module">
-import{createWirpEngine,detectCapabilities}from'./vendor/wirp/wirp.js';
-const caps=await detectCapabilities(),e=createWirpEngine(),c=document.getElementById('c'),i=document.getElementById('i'),h=[];
-await e.loadModel('klyce-ai/Klyce-300M-Instruct:Klyce-300M-Instruct-Q4_K_M.gguf',{backend:'auto',wasmUrl:`./vendor/wirp/wasm/${caps.wasmSimd?'wirp_simd':'wirp_scalar'}.wasm`});
-c.textContent='';
-window.go=async()=>{if(!i.value.trim())return;h.push({role:'user',content:i.value});c.textContent+='You: '+i.value+'\nAI: ';i.value='';await e.chat(h,{maxTokens:128,onToken:t=>c.textContent+=t});h.push({role:'assistant',content:c.textContent.split('AI: ').pop().split('\nYou:')[0]});c.textContent+='\n'};
-</script></body></html>
+import{createWirpEngine,detectCapabilities}from'https://cdn.jsdelivr.net/gh/klyce/WIRP@main/dist/wirp.js';
+const out=document.getElementById('out'),caps=await detectCapabilities(),engine=createWirpEngine();
+await engine.loadModel('klyce-ai/Klyce-300M-Instruct:Klyce-300M-Instruct-Q4_K_M.gguf',{backend:'auto',wasmUrl:`https://cdn.jsdelivr.net/gh/klyce/WIRP@main/dist/wasm/${caps.wasmSimd?'wirp_simd':'wirp_scalar'}.wasm`,onProgress:p=>out.textContent=`${p.phase}: ${Math.round(p.percent)}%`});
+out.textContent='';
+await engine.chat([{role:'user',content:'Hello! Who are you?'}],{maxTokens:128,onToken:piece=>out.textContent+=piece});
+</script>
+</body>
+</html>
